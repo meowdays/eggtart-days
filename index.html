@@ -201,6 +201,7 @@ html,body{background:#fff!important;color:#343230}
   <p>Add your routines, choose how often you want to do them, and tap Done when completed. Use Include in Progress to choose which items appear in your progress view. Calendar and History let you look back at your completed dates.</p>
 </div>
 
+<button class="top-extras-toggle" id="topExtrasToggle" type="button" aria-expanded="false">＋ 介紹、統計及使用提示</button>
 <section class="hero"><small>YOUR LITTLE EVERYDAY LIST</small><h2>Make room for<br>the little things.</h2><p>A gentle place to keep track. No streaks, no guilt, no rush.</p><div class="stats"><div class="stat"><b id="total">0</b><span>little items</span></div><div class="stat"><b id="ready">0</b><span>ready when you are</span></div><div class="stat"><b id="doneWeek">0</b><span>done this week</span></div></div></section>
 <div class="toolbar"><input class="search" id="search" placeholder="Find a routine or activity…" aria-label="Search routines"><button class="add" id="addBtn">＋ Add</button></div>
 <div class="filters" id="filters"></div>
@@ -555,3 +556,37 @@ render();setView('list');
   .viewtab { padding: 10px 12px; }
 }
 </style>
+
+
+<style id="collapsible-intro-and-guide-v1">
+.top-extras-toggle{display:none}
+@media(max-width:700px){
+  .top-extras-toggle{display:flex!important;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0 0 14px;padding:10px 16px;border:1px solid #f0dfd0;border-radius:999px;background:#fff8f1;color:#8f654f;font-size:16px;font-weight:650;cursor:pointer}
+  .hero,.welcome-guide{display:none!important}
+  body.top-extras-open .hero{display:block!important;margin-top:0!important}
+  body.top-extras-open .welcome-guide:not([hidden]){display:block!important}
+  body.top-extras-open .top-extras-toggle{margin-bottom:14px}
+}
+</style>
+<script id="collapsible-intro-and-guide-v1-js">
+(()=>{
+ const btn=document.getElementById('topExtrasToggle');
+ const hero=document.querySelector('.hero');
+ const guide=document.getElementById('welcomeGuide');
+ if(!btn||!hero)return;
+ const KEY='eggtart-top-extras-open-v1';
+ const isMobile=window.matchMedia('(max-width:700px)').matches;
+ let open=isMobile ? localStorage.getItem(KEY)==='1' : true; // Mobile starts compact; desktop keeps its original expanded layout.
+ const paint=()=>{
+   document.body.classList.toggle('top-extras-open',open);
+   btn.textContent=open?'− 收起介紹、統計及使用提示':'＋ 介紹、統計及使用提示';
+   btn.setAttribute('aria-expanded',String(open));
+   if(guide&&isMobile){ if(open) guide.hidden=false; else guide.hidden=true; }
+   if(isMobile){try{localStorage.setItem(KEY,open?'1':'0')}catch(e){}}
+ };
+ btn.addEventListener('click',()=>{open=!open;paint()});
+ const close=guide&&document.getElementById('closeWelcomeGuide');
+ if(close)close.addEventListener('click',()=>{guide.hidden=true});
+ paint();
+})();
+</script>
