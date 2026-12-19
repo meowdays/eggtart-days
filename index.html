@@ -452,16 +452,17 @@ render();setView('list');
   const search=document.getElementById('search');if(search)search.placeholder=T('Find a routine or activity…','搜尋日常事項…');
   const n=document.querySelectorAll('#tasklist .task').length;set('countLabel',`${n} ${n===1?'routine':'routines'}`,`${n} 項日常事項`);
   document.querySelectorAll('#filters .chip').forEach(b=>b.textContent=category(b.dataset.cat||b.textContent));
+  document.querySelectorAll('#tasklist .more').forEach(b=>b.setAttribute('aria-label',T('Edit item','編輯事項')));
   document.querySelectorAll('#category option').forEach(o=>o.textContent=category(o.value));
   document.querySelectorAll('#unit option').forEach(o=>o.textContent=zh()?({days:'日',weeks:'星期',months:'個月'}[o.value]):({days:'Days',weeks:'Weeks',months:'Months'}[o.value]));
-  const labels={'What would you like to keep track of?':'想記低啲咩日常事項？','Category':'分類','Icon':'圖示','Grid colour':'顏色','Repeat every':'每隔','Include in Progress':'計入進度','Last done':'上次完成日期','Delete routine':'刪除事項','Save routine':'儲存事項','Manage categories':'管理分類','Cancel':'取消','Delete':'刪除','Add':'新增'};
+  const labels={'What would you like to keep track of?':'想記低啲咩日常事項？','Category':'分類','Icon':'圖示','Grid colour':'顏色','Repeat every':'頻率','Include in Progress':'計入進度','Last done':'上次完成日期','Delete routine':'刪除事項','Save routine':'儲存事項','Manage categories':'管理分類','Cancel':'取消','Delete':'刪除','Add':'新增'};
   const rev=Object.fromEntries(Object.entries(labels).map(([a,b])=>[b,a]));document.querySelectorAll('label').forEach(x=>{let s=x.textContent.trim();if(zh()&&labels[s])x.textContent=labels[s];else if(!zh()&&rev[s])x.textContent=rev[s]});
   const name=document.getElementById('taskName');if(name)name.placeholder=T('e.g. Change bedsheets','例如：更換床單');const emoji=document.getElementById('emoji');if(emoji)emoji.placeholder=T('Choose an emoji 😀','揀個表情符號 😀');
   const hint=document.querySelector('.field-hint');if(hint)hint.textContent=T('When enabled, completed sessions for this item appear in Progress.','開啟後，呢項事項嘅完成紀錄會顯示喺「進度」。');
   const inc=document.getElementById('includeProgress');if(inc&&inc.parentElement)inc.parentElement.lastChild.textContent=T(' Include in Progress',' 計入進度');
   const edit=document.getElementById('editTitle');if(edit&&edit.dataset.dynamic!=='1')edit.textContent=T('Add a routine','新增日常事項');
   document.querySelectorAll('#tasklist .task').forEach(card=>{
-   const meta=card.querySelector('.meta');if(meta){let p=meta.textContent.split(' · ');if(p.length>1){let m=p.slice(1).join(' · ').match(/Every (\d+) (days|weeks|months)/i);meta.textContent=zh()?`${category(p[0])} · 每隔 ${m?m[1]+' '+({days:'日',weeks:'星期',months:'個月'}[m[2].toLowerCase()]):p[1]}`:meta.textContent.replace(/每隔 (\d+) (日|星期|個月)/,(_,n,u)=>`Every ${n} ${{'日':'days','星期':'weeks','個月':'months'}[u]}`).replace(/^(家居|清潔|寵物|植物|個人|汽車|其他)/,x=>({'家居':'Home','清潔':'Cleaning','寵物':'Pets','植物':'Plants','個人':'Personal','汽車':'Car','其他':'Other'}[x]));}}
+   const meta=card.querySelector('.meta');if(meta){let p=meta.textContent.split(' · ');if(p.length>1){let m=p.slice(1).join(' · ').match(/Every (\d+) (days|weeks|months)/i);meta.textContent=zh()?`${category(p[0])} · 每${m?m[1]+({days:'日',weeks:'星期',months:'個月'}[m[2].toLowerCase()])+'一次':p[1]}`:meta.textContent.replace(/每(\d+)(日|星期|個月)一次/,(_,n,u)=>`Every ${n} ${{'日':'days','星期':'weeks','個月':'months'}[u]}`).replace(/^(家居|清潔|寵物|植物|個人|汽車|其他)/,x=>({'家居':'Home','清潔':'Cleaning','寵物':'Pets','植物':'Plants','個人':'Personal','汽車':'Car','其他':'Other'}[x]));}}
    const due=card.querySelector('.due');if(due){let raw=due.childNodes[0]?.textContent.trim()||'';if(zh()){let m=raw.match(/^(\d+) days past$/);if(m)due.childNodes[0].textContent=`已逾期 ${m[1]} 日`;else if((m=raw.match(/^(\d+) days left$/)))due.childNodes[0].textContent=`仲有 ${m[1]} 日`;else if(raw==='Due today')due.childNodes[0].textContent='今日到期';else if(raw==='1 day left')due.childNodes[0].textContent='仲有 1 日';else if(raw==='1 day past')due.childNodes[0].textContent='已逾期 1 日';}else{let m=raw.match(/^已逾期 (\d+) 日$/);if(m)due.childNodes[0].textContent=`${m[1]} days past`;else if((m=raw.match(/^仲有 (\d+) 日$/)))due.childNodes[0].textContent=`${m[1]} days left`;else if(raw==='今日到期')due.childNodes[0].textContent='Due today';else if(raw==='仲有 1 日')due.childNodes[0].textContent='1 day left';else if(raw==='已逾期 1 日')due.childNodes[0].textContent='1 day past';}const sm=due.querySelector('small');if(sm)sm.textContent=T('until next time','距離下次');}
    const since=card.querySelector('.since');if(since){let s=since.textContent;if(zh())s=s.replace('Last done today','今日完成').replace('Not yet done','未完成過').replace(/Last done (\d+) days? ago/,(_,n)=>`${n} 日前完成`).replace(/ · (\d+) completed/,(_,n)=>` · 完成 ${n} 次`);else s=s.replace('今日完成','Last done today').replace('未完成過','Not yet done').replace(/(\d+) 日前完成/,(_,n)=>`Last done ${n} days ago`).replace(/ · 完成 (\d+) 次/,(_,n)=>` · ${n} completed`);since.textContent=s;}
    const done=card.querySelector('.done');if(done)done.textContent=T('✓ Done','✓ 完成');
@@ -476,6 +477,7 @@ render();setView('list');
  const wrap=(name)=>{const old=window[name];if(typeof old==='function')window[name]=function(...a){const r=old.apply(this,a);apply();return r}};
  ['render','renderCalendar','renderProgress','renderHistory'].forEach(wrap);
  const oldEdit=window.editTask;if(oldEdit)window.editTask=function(id){oldEdit(id);const e=document.getElementById('editTitle');if(e){e.dataset.dynamic='1';e.textContent=T(id?'Edit item':'Add a routine',id?'編輯事項':'新增日常事項')}apply()};
+ document.addEventListener('click',e=>{const b=e.target.closest('.more[data-edit]');if(!b)return;const id=b.dataset.edit;if(!id)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(typeof window.editTask==='function')window.editTask(id);},true);
  document.getElementById('languageBtn').addEventListener('click',()=>{lang=zh()?'en':'zh-HK';localStorage.setItem(K,lang);if(window.render)window.render();if(window.setView)window.setView('list');apply()});
  document.getElementById('historyBtn').addEventListener('click',()=>setTimeout(()=>{set('historyTitle','History','紀錄');apply()},0));
  document.getElementById('manageCategoriesBtn').addEventListener('click',()=>setTimeout(()=>{if(zh()){document.querySelectorAll('[data-rename-cat]').forEach(b=>b.textContent='改名');document.querySelectorAll('[data-delete-cat]').forEach(b=>b.textContent='刪除')}},0));
@@ -590,3 +592,23 @@ render();setView('list');
  paint();
 })();
 </script>
+
+<style id="compact-touch-refinement-v2">
+body { line-height:1.38 !important; }
+@media(max-width:700px){
+ .app{padding-top:14px!important} header{margin-bottom:14px!important}
+ .hero{padding:20px!important;margin-bottom:14px!important;line-height:1.35!important}
+ .sectionhead{margin:12px 0 8px!important}.tasklist{gap:6px!important}
+ .task{padding:10px 0!important}.tasktop{gap:9px!important}
+ .emoji{width:48px!important;height:48px!important;min-width:48px!important;border-radius:13px!important;font-size:23px!important;padding:0!important;line-height:1!important;overflow:hidden}
+ .taskname{line-height:1.22!important;margin:0 0 2px!important}
+ .meta,.since{line-height:1.25!important}.due{line-height:1.22!important}.due small{line-height:1.2!important;margin-top:1px!important}
+ .progress{margin:8px 0 7px!important}.taskbottom{gap:6px!important;align-items:center!important}.actions{gap:6px!important}
+ .done,.more{min-height:44px!important;height:44px!important;padding:0 13px!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+ .more{min-width:48px!important;width:48px!important;font-size:19px!important;letter-spacing:1px!important;touch-action:manipulation;position:relative;z-index:2}
+ .done{font-size:15px!important}.chip,.viewtab,.iconbtn,.primary,.secondary{padding-top:0!important;padding-bottom:0!important;line-height:1.1!important}
+ .chip{min-height:42px!important}.viewtab{min-height:48px!important}.search{min-height:50px!important;padding:0 14px!important}
+ .primary,.secondary{min-height:46px!important}.modal{padding:18px!important}.field{margin-bottom:12px!important}label{margin-bottom:5px!important;line-height:1.2!important}
+}
+.more:focus-visible,.done:focus-visible{outline:3px solid #ad8798;outline-offset:2px}
+</style>
